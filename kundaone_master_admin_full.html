@@ -86,6 +86,9 @@
     .courier-meta-item b { display: block; color: var(--primary); font-size: 0.82rem; margin-top: 2px; }
     .courier-meta-item small { color: var(--muted); font-size: 0.68rem; font-weight: 700; }
     .rain-toggle-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: #eff6ff; border: 1.5px solid #93c5fd; margin-top: 10px; flex-wrap: wrap; }
+    .village-tag { display: inline-block; background: #e0f2fe; color: #075985; border-radius: 6px; padding: 2px 7px; font-size: 0.71rem; font-weight: 700; margin: 3px 3px 0 0; }
+    .toggle-inline { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; margin-top: 4px; }
+    .toggle-inline input[type="checkbox"] { width: auto; transform: scale(1.2); cursor: pointer; }
   </style>
 </head>
 <body>
@@ -604,11 +607,45 @@
   <!-- 9. ZONES MANAGER & COMING SOON DEMAND VOTES -->
   <div id="sec-zones" class="sec-pane" style="display:none;">
     <div class="card">
-      <h3 style="font-size:1rem;">📍 Delivery & Service Zones (Include "COMING SOON" prefix for Upcoming Zones)</h3>
-      <div class="inline-add">
-        <input type="text" id="newZoneInput" placeholder="ಉದಾ: COMING SOON: Byndoor - Shiroor - Uppunda">
-        <button type="button" class="btn btn-success" onclick="addZone()">+ Add Zone</button>
+      <h3 style="font-size:1rem;">📍 Delivery & Service Zones (City/Taluk & Zone-Wise Villages)</h3>
+      <small style="color:var(--muted); display:block; margin-top:3px;">
+        Include "COMING SOON" prefix for Upcoming Zones. Group multiple small villages under one Zone using comma-separated names.
+      </small>
+      <input type="hidden" id="editZoneIndex" value="">
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>City / Taluk *</label>
+          <select id="newZoneCitySelect">
+            <option value="Kundapura">Kundapura</option>
+            <option value="Byndoor">Byndoor</option>
+            <option value="Brahmavara">Brahmavara</option>
+            <option value="Udupi">Udupi</option>
+            <option value="Karkala">Karkala</option>
+            <option value="Bhatkal">Bhatkal</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label>Zone Status</label>
+          <select id="newZoneStatusSelect">
+            <option value="LIVE">🟢 LIVE</option>
+            <option value="COMING_SOON">🟠 COMING SOON</option>
+          </select>
+        </div>
       </div>
+      <div style="margin-top:6px;">
+        <label>Zone Name *</label>
+        <input type="text" id="newZoneInput" placeholder="ಉದಾ: Bagvadi - Hemmadi - Noojadi - Haklady">
+      </div>
+      <div style="margin-top:6px;">
+        <label>Villages / Areas List (comma-separated)</label>
+        <input type="text" id="newZoneVillagesInput" placeholder="ಉದಾ: Hemmadi, Bagvadi, Noojadi, Haklady, Tallur, Katbelthur">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="saveZoneBtn" class="btn btn-success" style="flex:2;" onclick="addZone()">+ Add Zone</button>
+        <button type="button" class="btn btn-sm" style="flex:1;" onclick="resetZoneForm()">Clear</button>
+      </div>
+
       <div class="bulk-box">
         <b style="font-size:0.82rem; color:var(--primary);">⚡ Quick Templates (Live / Coming Soon):</b>
         <div class="quick-tpl-wrap" id="zoneTemplatesBox"></div>
@@ -710,6 +747,46 @@
     </div>
 
     <div class="card">
+      <h3 style="font-size:1rem;">🚚 Dynamic Km-Based Delivery Fee & Platform Fee Control</h3>
+      <small style="color:var(--muted); display:block; margin-top:3px;">
+        No fixed ₹50 cap — increase, decrease, or turn fees ON/OFF anytime and sync directly to the cloud.
+      </small>
+      <div class="grid-3" style="margin-top:8px;">
+        <div>
+          <label>Base Delivery Charge (₹)</label>
+          <input type="number" id="cfgBaseDeliveryCharge" min="0" value="20">
+        </div>
+        <div>
+          <label>Base Distance Included (km)</label>
+          <input type="number" id="cfgBaseDistanceKm" min="0" step="0.5" value="2">
+        </div>
+        <div>
+          <label>Extra Per-Km Charge after Base Distance (₹/km)</label>
+          <input type="number" id="cfgExtraPerKmCharge" min="0" step="0.5" value="8">
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <div>
+          <label>Platform / Support Fee (₹)</label>
+          <input type="number" id="cfgPlatformFee" min="0" value="5">
+          <div class="toggle-inline">
+            <input type="checkbox" id="cfgPlatformFeeEnabled" checked>
+            <span style="font-size:0.78rem; font-weight:700; color:var(--primary);">Enable Platform / Support Fee (Uncheck for ₹0 launch offer)</span>
+          </div>
+        </div>
+        <div>
+          <label>Free Delivery Minimum Order Amount (₹)</label>
+          <input type="number" id="cfgFreeAbove" min="0" value="499">
+          <div class="toggle-inline">
+            <input type="checkbox" id="cfgFreeDeliveryEnabled" checked>
+            <span style="font-size:0.78rem; font-weight:700; color:var(--primary);">Enable Free Delivery Above Min Order</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
       <h3 style="font-size:1rem;">💰 Delivery Charges, Tagline & Profit Configuration</h3>
       <label>User App Header Tagline</label>
       <input type="text" id="cfgHeaderTagline" value="Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.">
@@ -722,16 +799,16 @@
       <div id="fixedProfitBox"><label>Fixed Profit per Item/Unit (₹)</label><input type="number" id="cfgFixedProfit" value="25"></div>
       <div id="pctProfitBox" style="display:none;"><label>Commission Percentage (%)</label><input type="number" id="cfgCommission" value="15"></div>
       <div class="grid-2">
-        <div><label>Delivery Charge (₹)</label><input type="number" id="cfgDelivery" value="25"></div>
+        <div><label>Legacy / Fallback Delivery Charge (₹)</label><input type="number" id="cfgDelivery" value="25"></div>
         <div><label>Service Visit Charge (₹)</label><input type="number" id="cfgServiceVisit" value="50"></div>
       </div>
       <div class="grid-2">
-        <div><label>Free Delivery Above (₹)</label><input type="number" id="cfgFreeAbove" value="499"></div>
         <div><label>Packing Charge (₹)</label><input type="number" id="cfgPacking" value="15"></div>
-      </div>
-      <div class="grid-2">
         <div><label>Extra Add-on Charge (₹)</label><input type="number" id="cfgExtra" value="10"></div>
-        <div><label>Extra Add-on Label</label><input type="text" id="cfgExtraLabel" value="Ice Box & Hygienic Add-on"></div>
+      </div>
+      <div style="margin-top:6px;">
+        <label>Extra Add-on Label</label>
+        <input type="text" id="cfgExtraLabel" value="Ice Box & Hygienic Add-on">
       </div>
       <div class="grid-2">
         <div><label>Rider Base Pay / Order (₹)</label><input type="number" id="rateBase" value="20"></div>
@@ -758,6 +835,7 @@
   const JOIN_APPS_KEY = "kundaone_join_apps_v1";
   const JOIN_REQ_KEY = "kundaone_join_requests_v1";
   const ZONE_REQUESTS_KEY = "kundaone_zone_requests_v1";
+  const ZONE_DETAILS_KEY = "kundaone_master_zone_details_v1";
   const COD_BLOCKED_PHONES_KEY = "kundaone_cod_blocked_phones_v1";
 
   const USER_WD_KEYS = ["kundaone_user_withdraws_v1", "kundafresh_user_withdraws_v1", "kundaone_withdraw_requests_v1"];
@@ -868,7 +946,18 @@
   const DEFAULT_CONFIG = {
     headerTagline: "Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.",
     profitMode: "fixed", fixedProfitPerItem: 25, commissionPct: 15,
-    deliveryCharge: 25, serviceVisitCharge: 50, freeDeliveryAbove: 499, packingCharge: 15, extraAddonCharge: 10, extraAddonLabel: "Ice Box & Hygienic Add-on",
+    deliveryCharge: 25,
+    baseDeliveryCharge: 20,
+    baseDistanceKm: 2,
+    extraPerKmCharge: 8,
+    platformFee: 5,
+    platformFeeEnabled: true,
+    serviceVisitCharge: 50,
+    freeDeliveryAbove: 499,
+    freeDeliveryEnabled: true,
+    packingCharge: 15,
+    extraAddonCharge: 10,
+    extraAddonLabel: "Ice Box & Hygienic Add-on",
     deliveryMode: "MORNING_SLOT",
     cutoffTime: "09:30",
     freshCatchStatus: "RATES_OPEN",
@@ -1279,13 +1368,13 @@
     const [
       ordersRaw, courierOrdersRaw, courierSettingsRaw, catalogRaw, itemsRaw, ridersRaw, couponsRaw, wishesRaw, adsRaw, adInqRaw,
       joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw,
-      zonesRaw, zoneRequestsRaw, catsRaw, config, rates, shopsRaw, riderLocs,
+      zonesRaw, zoneDetailsRaw, zoneRequestsRaw, catsRaw, config, rates, shopsRaw, riderLocs,
       userWdRaw, ownerWdRaw, riderWdRaw, refEarnRaw, codBlockedRaw
     ] = await Promise.all([
       rtdbGet("orders"), rtdbGet("courier_orders"), rtdbGet("courier_settings"), rtdbGet("catalog"), rtdbGet("items"), rtdbGet("riders"), rtdbGet("coupons"), rtdbGet("wishes"), rtdbGet("ads"), rtdbGet("ad_inquiries"),
       rtdbGet("join_applications"), rtdbGet("join_requests"), rtdbGet("join_requests_by_id"),
       rtdbGet("joinApps"), rtdbGet("join_us"), rtdbGet("kundaone_join_apps_v1"),
-      rtdbGet("zones"), rtdbGet("zone_requests"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
+      rtdbGet("zones"), rtdbGet("zone_details"), rtdbGet("zone_requests"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("rates"), rtdbGet("shops"), rtdbGet("rider_locations"),
       rtdbGet("user_withdraws"), rtdbGet("owner_withdraws"), rtdbGet("rider_withdraws"), rtdbGet("refer_earnings"), rtdbGet("cod_blocked_phones")
     ]);
 
@@ -1308,6 +1397,10 @@
 
     if (codBlockedRaw && typeof codBlockedRaw === "object") {
       localStorage.setItem(COD_BLOCKED_PHONES_KEY, JSON.stringify(codBlockedRaw));
+    }
+
+    if (zoneDetailsRaw && typeof zoneDetailsRaw === "object") {
+      localStorage.setItem(ZONE_DETAILS_KEY, JSON.stringify(zoneDetailsRaw));
     }
 
     const cloudJoinSources = [joinAppsRaw, joinReqsRaw, joinByIdRaw, joinAppsAltRaw, joinUsAltRaw, joinLocalKeyRaw].filter(x => x !== null);
@@ -1388,7 +1481,7 @@
     const statusEl = document.getElementById("adminSyncStatus");
     if (statusEl) statusEl.textContent = `🟢 Live Cloud Synced • ${new Date().toLocaleTimeString()}`;
 
-    const snap = JSON.stringify({ orders, courierOrders, courierSettingsRaw, combinedItems, riders, coupons, wishes, ads, adInq, mergedJoinApps, zones, zoneRequests, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, codBlockedRaw, selectedDateISO });
+    const snap = JSON.stringify({ orders, courierOrders, courierSettingsRaw, combinedItems, riders, coupons, wishes, ads, adInq, mergedJoinApps, zones, zoneDetailsRaw, zoneRequests, catsRaw, config, rates, shops, riderLocs, userWd, ownerWd, riderWd, refEarn, codBlockedRaw, selectedDateISO });
     if (forceRender || snap !== lastAdminHash) {
       lastAdminHash = snap;
       loadFinanceInputs();
@@ -1418,6 +1511,7 @@
       rtdbPut("join_applications", jApps),
       rtdbPut("join_requests", jApps),
       rtdbPut("zones", getZones()),
+      rtdbPut("zone_details", getZoneDetailsMap()),
       rtdbPut("zone_requests", getZoneRequests()),
       rtdbPut("cats", getCats()),
       rtdbPut("shops", getShops()),
@@ -1429,7 +1523,7 @@
       rtdbPut("rider_withdraws", getRiderWithdraws()),
       rtdbPut("refer_earnings", getReferEarnings())
     ]);
-    toast("☁️ ಎಲ್ಲಾ Master Data, Wishes & Courier Settings Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
+    toast("☁️ ಎಲ್ಲಾ Master Data, Zones, Charges, Wishes & Courier Settings Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
   }
 
   // --- WISHES MANAGER ---
@@ -1964,6 +2058,20 @@
   }
   function saveZones(a) { localStorage.setItem(ZONES_KEY, JSON.stringify(a)); rtdbPut("zones", a); }
 
+  function getZoneDetailsMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ZONE_DETAILS_KEY) || "{}");
+      return (raw && typeof raw === "object") ? raw : {};
+    } catch (e) { return {}; }
+  }
+  function saveZoneDetailsMap(map) {
+    localStorage.setItem(ZONE_DETAILS_KEY, JSON.stringify(map));
+    rtdbPut("zone_details", map);
+  }
+  function parseVillagesList(rawStr) {
+    return String(rawStr || "").split(",").map(s => s.trim()).filter(Boolean);
+  }
+
   function getCats() {
     const raw = localStorage.getItem(CATS_KEY);
     if (!raw) {
@@ -2194,14 +2302,24 @@
   }
 
   function saveFinanceAndRates() {
+    const platformFeeEnabled = Boolean(document.getElementById("cfgPlatformFeeEnabled").checked);
+    const platformFeeRaw = Math.max(0, safeNum(document.getElementById("cfgPlatformFee").value, 5));
+    const freeDeliveryEnabled = Boolean(document.getElementById("cfgFreeDeliveryEnabled").checked);
+
     const cfg = {
       headerTagline: (document.getElementById("cfgHeaderTagline").value || DEFAULT_CONFIG.headerTagline).trim(),
       profitMode: document.getElementById("cfgProfitMode").value === "percent" ? "percent" : "fixed",
       fixedProfitPerItem: Math.max(0, safeNum(document.getElementById("cfgFixedProfit").value, 25)),
       commissionPct: Math.max(0, safeNum(document.getElementById("cfgCommission").value, 15)),
       deliveryCharge: Math.max(0, safeNum(document.getElementById("cfgDelivery").value, 25)),
+      baseDeliveryCharge: Math.max(0, safeNum(document.getElementById("cfgBaseDeliveryCharge").value, 20)),
+      baseDistanceKm: Math.max(0, safeNum(document.getElementById("cfgBaseDistanceKm").value, 2)),
+      extraPerKmCharge: Math.max(0, safeNum(document.getElementById("cfgExtraPerKmCharge").value, 8)),
+      platformFee: platformFeeEnabled ? platformFeeRaw : 0,
+      platformFeeEnabled,
       serviceVisitCharge: Math.max(0, safeNum(document.getElementById("cfgServiceVisit").value, 50)),
       freeDeliveryAbove: Math.max(0, safeNum(document.getElementById("cfgFreeAbove").value, 499)),
+      freeDeliveryEnabled,
       packingCharge: Math.max(0, safeNum(document.getElementById("cfgPacking").value, 15)),
       extraAddonCharge: Math.max(0, safeNum(document.getElementById("cfgExtra").value, 10)),
       extraAddonLabel: (document.getElementById("cfgExtraLabel").value || "Ice Box & Hygienic Add-on").trim(),
@@ -2210,7 +2328,8 @@
       freshCatchStatus: document.getElementById("adminFreshCatchStatus").value === "UPDATING_MORNING_RATES" ? "UPDATING_MORNING_RATES" : "RATES_OPEN",
       rainMode: document.getElementById("adminRainMode").value === "true",
       codMaxLimit: Math.max(0, safeNum(document.getElementById("cfgCodMaxLimit").value, 500)),
-      maxCancelsAllowed: Math.max(1, safeNum(document.getElementById("cfgMaxCancelsAllowed").value, 2))
+      maxCancelsAllowed: Math.max(1, safeNum(document.getElementById("cfgMaxCancelsAllowed").value, 2)),
+      updatedAt: new Date().toISOString()
     };
     const rates = {
       base: Math.max(0, safeNum(document.getElementById("rateBase").value, 20)),
@@ -2222,7 +2341,7 @@
     rtdbPut("rates", rates);
     loadFinanceInputs();
     renderAll();
-    toast("COD Limit, Anti-Cancel, Cutoff & Rider Rates ಸೇವ್ ಆಗಿದೆ!");
+    toast("☁️ Dynamic Delivery Fees, Platform Fee, COD Limit & Rider Rates Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!");
   }
 
   function addCoupon() {
@@ -2341,18 +2460,122 @@
     }
   }
 
-  function addZone() {
-    const z = (document.getElementById("newZoneInput").value || "").trim();
-    if (!z) return;
-    const zones = getZones();
-    if (!zones.includes(z)) zones.push(z);
-    saveZones(zones);
+  function resetZoneForm() {
+    document.getElementById("editZoneIndex").value = "";
     document.getElementById("newZoneInput").value = "";
-    renderZones();
+    document.getElementById("newZoneVillagesInput").value = "";
+    document.getElementById("newZoneCitySelect").value = "Kundapura";
+    document.getElementById("newZoneStatusSelect").value = "LIVE";
+    const btn = document.getElementById("saveZoneBtn");
+    if (btn) btn.textContent = "+ Add Zone";
   }
+
+  function addZone() {
+    let rawName = (document.getElementById("newZoneInput").value || "").trim();
+    const city = document.getElementById("newZoneCitySelect").value || "Kundapura";
+    const status = document.getElementById("newZoneStatusSelect").value || "LIVE";
+    const villagesRaw = (document.getElementById("newZoneVillagesInput").value || "").trim();
+    const villages = parseVillagesList(villagesRaw);
+    const editIdxStr = (document.getElementById("editZoneIndex").value || "").trim();
+
+    if (!rawName) { toast("Zone Name ನಮೂದಿಸಿ."); return; }
+
+    const hasSoonPrefix = /^COMING\s+SOON\s*:\s*/i.test(rawName);
+    if (status === "COMING_SOON" && !hasSoonPrefix) {
+      rawName = "COMING SOON: " + rawName;
+    } else if (status === "LIVE" && hasSoonPrefix) {
+      rawName = rawName.replace(/^COMING\s+SOON\s*:\s*/i, "").trim();
+    }
+
+    const zones = getZones();
+    const detailsMap = getZoneDetailsMap();
+
+    if (editIdxStr !== "") {
+      const idx = Number(editIdxStr);
+      const oldName = zones[idx];
+      if (oldName && oldName !== rawName && detailsMap[oldName]) {
+        delete detailsMap[oldName];
+      }
+      zones[idx] = rawName;
+    } else {
+      if (!zones.includes(rawName)) zones.push(rawName);
+    }
+
+    detailsMap[rawName] = {
+      name: rawName,
+      city,
+      status,
+      villages,
+      villagesText: villages.join(", "),
+      updatedAt: new Date().toISOString()
+    };
+
+    saveZones(zones);
+    saveZoneDetailsMap(detailsMap);
+    resetZoneForm();
+    renderZones();
+    toast(`☁️ Zone '${rawName}' (${city}) Cloud ಗೆ ಸಿಂಕ್ ಆಗಿದೆ!`);
+  }
+
+  function editZone(idx) {
+    const zones = getZones();
+    const z = zones[idx];
+    if (!z) return;
+    const detailsMap = getZoneDetailsMap();
+    const d = detailsMap[z] || {};
+    const isSoon = String(z).toUpperCase().includes("COMING SOON");
+
+    document.getElementById("editZoneIndex").value = String(idx);
+    document.getElementById("newZoneInput").value = z;
+    document.getElementById("newZoneCitySelect").value = d.city || "Kundapura";
+    document.getElementById("newZoneStatusSelect").value = isSoon ? "COMING_SOON" : "LIVE";
+    document.getElementById("newZoneVillagesInput").value = Array.isArray(d.villages) ? d.villages.join(", ") : (d.villagesText || "");
+    const btn = document.getElementById("saveZoneBtn");
+    if (btn) btn.textContent = "💾 Update Zone";
+    document.getElementById("newZoneInput").focus();
+  }
+
+  function toggleZoneLiveStatus(idx) {
+    const zones = getZones();
+    const oldName = zones[idx];
+    if (!oldName) return;
+    const detailsMap = getZoneDetailsMap();
+    const prevDetail = detailsMap[oldName] || {};
+    const isSoon = String(oldName).toUpperCase().includes("COMING SOON");
+    const newName = isSoon
+      ? oldName.replace(/^COMING\s+SOON\s*:\s*/i, "").trim()
+      : "COMING SOON: " + oldName;
+
+    zones[idx] = newName;
+    if (oldName !== newName) delete detailsMap[oldName];
+    detailsMap[newName] = {
+      ...prevDetail,
+      name: newName,
+      status: isSoon ? "LIVE" : "COMING_SOON",
+      updatedAt: new Date().toISOString()
+    };
+    saveZones(zones);
+    saveZoneDetailsMap(detailsMap);
+    renderZones();
+    toast(`Zone '${newName}' → ${isSoon ? "LIVE" : "COMING SOON"}`);
+  }
+
   function quickAddZone(z) {
     const zones = getZones();
     if (!zones.includes(z)) zones.push(z);
+    const detailsMap = getZoneDetailsMap();
+    if (!detailsMap[z]) {
+      const isSoon = String(z).toUpperCase().includes("COMING SOON");
+      detailsMap[z] = {
+        name: z,
+        city: /byndoor/i.test(z) ? "Byndoor" : (/udupi/i.test(z) ? "Udupi" : "Kundapura"),
+        status: isSoon ? "COMING_SOON" : "LIVE",
+        villages: [],
+        villagesText: "",
+        updatedAt: new Date().toISOString()
+      };
+      saveZoneDetailsMap(detailsMap);
+    }
     saveZones(zones);
     renderZones();
     toast(`Zone '${z}' ಸೇರಿಸಲಾಗಿದೆ!`);
@@ -2360,7 +2583,12 @@
   function deleteZone(idx) {
     const zones = getZones();
     if (zones.length <= 1) { toast("ಕನಿಷ್ಠ 1 Zone ಇರಬೇಕು."); return; }
-    zones.splice(idx, 1);
+    const removed = zones.splice(idx, 1)[0];
+    const detailsMap = getZoneDetailsMap();
+    if (removed && detailsMap[removed]) {
+      delete detailsMap[removed];
+      saveZoneDetailsMap(detailsMap);
+    }
     saveZones(zones);
     renderZones();
   }
@@ -3009,15 +3237,28 @@
 
   function renderZones() {
     const zones = getZones();
+    const detailsMap = getZoneDetailsMap();
     document.getElementById("zonesListBox").innerHTML = zones.map((z, idx) => {
       const isSoon = String(z).toUpperCase().includes("COMING SOON");
+      const d = detailsMap[z] || {};
+      const cityLabel = d.city ? d.city : "Kundapura";
+      const villagesArr = Array.isArray(d.villages) ? d.villages : parseVillagesList(d.villagesText);
+      const villagesHtml = villagesArr.length
+        ? `<div style="margin-top:4px;">${villagesArr.map(v => `<span class="village-tag">🏘️ ${esc(v)}</span>`).join("")}</div>`
+        : `<small style="color:var(--muted); display:block; margin-top:2px;">Villages / Areas: Click Edit to add comma-separated villages</small>`;
       return `
         <div class="list-row row-flex">
-          <div>
+          <div style="flex:1; min-width:220px;">
             <b>📍 ${esc(z)}</b>
+            <span class="pill delivery" style="margin-left:5px;">🏛️ ${esc(cityLabel)}</span>
             <span class="pill ${isSoon ? "soon" : "live"}" style="margin-left:5px;">${isSoon ? "COMING SOON" : "LIVE"}</span>
+            ${villagesHtml}
           </div>
-          <button type="button" class="btn btn-sm btn-danger" onclick="deleteZone(${idx})">🗑️</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="editZone(${idx})">✏️ Edit</button>
+            <button type="button" class="btn btn-sm btn-blue" onclick="toggleZoneLiveStatus(${idx})">${isSoon ? "Set LIVE" : "Coming Soon"}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteZone(${idx})">🗑️</button>
+          </div>
         </div>
       `;
     }).join("");
@@ -3097,8 +3338,14 @@
     document.getElementById("cfgFixedProfit").value = safeNum(cfg.fixedProfitPerItem, 25);
     document.getElementById("cfgCommission").value = safeNum(cfg.commissionPct, 15);
     document.getElementById("cfgDelivery").value = safeNum(cfg.deliveryCharge, 25);
+    document.getElementById("cfgBaseDeliveryCharge").value = safeNum(cfg.baseDeliveryCharge, 20);
+    document.getElementById("cfgBaseDistanceKm").value = safeNum(cfg.baseDistanceKm, 2);
+    document.getElementById("cfgExtraPerKmCharge").value = safeNum(cfg.extraPerKmCharge, 8);
+    document.getElementById("cfgPlatformFee").value = safeNum(cfg.platformFee, 5);
+    document.getElementById("cfgPlatformFeeEnabled").checked = cfg.platformFeeEnabled !== false;
     document.getElementById("cfgServiceVisit").value = safeNum(cfg.serviceVisitCharge, 50);
     document.getElementById("cfgFreeAbove").value = safeNum(cfg.freeDeliveryAbove, 499);
+    document.getElementById("cfgFreeDeliveryEnabled").checked = cfg.freeDeliveryEnabled !== false;
     document.getElementById("cfgPacking").value = safeNum(cfg.packingCharge, 15);
     document.getElementById("cfgExtra").value = safeNum(cfg.extraAddonCharge, 10);
     document.getElementById("cfgExtraLabel").value = cfg.extraAddonLabel || "Ice Box & Hygienic Add-on";
